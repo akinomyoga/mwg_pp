@@ -237,10 +237,15 @@ function ev3scan(expression, words, _wlen, _i, _len, _c, _t, _w) {
       }
 
       _t = _w == "." ? OP_BIN : OP_NUM;
-    } else if (ev3scan_op[_c] != "") {
+    } else if (_c in ev3scan_op) {
+      # Note: In the above line and the following line of "ev3scan_op", we use
+      # the "in" operator as a workaround for the bug of gawk-5.4.1 built
+      # without the mpfr library.  For details, see the comment in
+      # "ev1scan_scan" in "ev1scan.awk".
+
       for (_w = _c; _i + 1 < _len; _i++) {
         _c = substr(expression, _i + 2, 1);
-        if (ev3scan_op[_w _c] == "") break;
+        if (!(_w _c in ev3scan_op)) break;
         _w = _w _c;
       }
 
