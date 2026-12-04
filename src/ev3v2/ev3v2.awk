@@ -1263,7 +1263,7 @@ function ev3scan(expression, words, _expr, _wlen, _w, _wt, _m, _value, _c, _i, _
 
   _expr = expression;
   while (length(_expr) >= 1) {
-    if (match(_expr, /^([[:blank:]]*\/\/[^\n]*($|\n)|\/\*([^*]\/?|\*)*\*\/[[:blank:]]*)+[[:blank:]]*|^[[:blank:]]+/) >= 1) {
+    if (match(_expr, /^([[:space:]]*\/\/[^\n]*($|\n)|\/\*([^*]\/?|\*)*\*\/[[:space:]]*)+[[:space:]]*|^[[:space:]]+/) >= 1) {
       # 空白・コメント (無視)
       _expr = substr(_expr, RLENGTH + 1);
     } else if (match(_expr, /^(_|[^[:cntrl:][:blank:][:punct:][:digit:]])(_|[^[:cntrl:][:blank:][:punct:]])*/) >= 1) {
@@ -2762,7 +2762,7 @@ function ev3eval_expr_binary_operator(ctx, oword, xlhs, xrhs, _lhs, _rhs, _ret, 
     _lhs = ev3eval_expr(ctx, xlhs);
     if ((oword ~ /^&/) == !!ev3eval_toboolean(_lhs)) {
       _rhs = ev3eval_expr(ctx, xrhs);
-      if ((oword ~ /=$/) && ev3eval_lvalue_setProperty(_lhs, _rhs)) {
+      if ((oword ~ /=$/) && ev3eval_lvalueWrite(_lhs, _rhs)) {
         ev3obj_release(_rhs);
         return _lhs;
       } else {
@@ -2855,7 +2855,7 @@ function ev3eval_expr_unary_operator_v(ctx, oword, arg, _varg, _vret, _ret) {
   # oword = "&" "*" ■
   if (oword ~ /^i/) {
     # 後置演算子
-    if (oword == "i++" || oword = "i--") {
+    if (oword == "i++" || oword == "i--") {
       _ret = ev3obj_newObj(_varg = ev3eval_rvalue(arg));
       _varg = ev3eval_tonumber(_varg);
       _varg = oword == "i++"? _varg + 1: _varg - 1;
@@ -3142,7 +3142,7 @@ BEGIN {
   #test_ev3parse();
   source = "";
 }
-NR != 1 || !/^[[:blank:]]*#/ {
+NR != 1 || !/^[[:space:]]*#/ {
   #print ev3eval(g_ctx, $0);
   #ev3eval(g_ctx, $0);
   source = source "\n" $0
